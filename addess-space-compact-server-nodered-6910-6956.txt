@@ -1,0 +1,807 @@
+function constructAlarmAddressSpace(server, addressSpace, eventObjects, done) {
+  // server = the created node-opcua server
+  // addressSpace = address space of the node-opcua server
+  // eventObjects = add event variables here to hold them in memory from this script
+
+  // internal sandbox objects are:
+  // node = the compact server node,
+  // coreServer = core compact server object for debug and access to NodeOPCUA
+  // this.sandboxNodeContext = node context node-red
+  // this.sandboxFlowContext = flow context node-red
+  // this.sandboxGlobalContext = global context node-red
+  // this.sandboxEnv = env variables
+  // timeout and interval functions as expected from nodejs
+
+  const opcua = coreServer.choreCompact.opcua;
+  const LocalizedText = opcua.LocalizedText;
+  const namespace = addressSpace.getOwnNamespace();
+  //const namespace2 = addressSpace.getOwnNamespace();
+
+  const Variant = opcua.Variant;
+  const DataType = opcua.DataType;
+  const DataValue = opcua.DataValue;
+
+  var flexServerInternals = this;
+
+  //-------------------------------------------------
+  //6910
+  this.sandboxFlowContext.set("isoInput1", 0);
+  this.setInterval(() => {
+    flexServerInternals.sandboxFlowContext.set(
+      "isoInput1",
+      Math.random() + 50.0
+    );
+  }, 500);
+  this.sandboxFlowContext.set("isoInput2", true);
+  this.sandboxFlowContext.set("isoInput3", "0");
+  this.sandboxFlowContext.set("isoInput4", "0");
+  this.sandboxFlowContext.set("isoInput5", 0);
+  this.sandboxFlowContext.set("isoInput6", "0");
+  this.sandboxFlowContext.set("isoInput7", "0");
+  this.sandboxFlowContext.set("isoInput8", 0);
+  this.sandboxFlowContext.set("isoInput9", 0);
+
+  //-------------------------------------------------
+
+  this.sandboxFlowContext.set("isoOutput1", 0);
+  this.setInterval(() => {
+    flexServerInternals.sandboxFlowContext.set(
+      "isoOutput1",
+      Math.random() + 10.0
+    );
+  }, 500);
+
+  this.sandboxFlowContext.set("isoOutput2", true);
+  this.sandboxFlowContext.set("isoOutput3", "0");
+  this.sandboxFlowContext.set("isoOutput4", "0");
+  this.sandboxFlowContext.set("isoOutput5", 0);
+  this.sandboxFlowContext.set("isoOutput6", "0");
+  this.sandboxFlowContext.set("isoOutput7", "0");
+  this.sandboxFlowContext.set("isoOutput8", 0);
+
+  //-------------------------------------------------
+  //6956
+
+  this.sandboxFlowContext.set("isoInput11", 0);
+  this.setInterval(() => {
+    flexServerInternals.sandboxFlowContext.set(
+      "isoInput11",
+      Math.random() + 50.0
+    );
+  }, 500);
+  this.sandboxFlowContext.set("isoInput12", true);
+  this.sandboxFlowContext.set("isoInput13", "0");
+  this.sandboxFlowContext.set("isoInput14", "0");
+  this.sandboxFlowContext.set("isoInput15", 0);
+  this.sandboxFlowContext.set("isoInput16", "0");
+  this.sandboxFlowContext.set("isoInput17", "0");
+  this.sandboxFlowContext.set("isoInput18", 0);
+  this.sandboxFlowContext.set("isoInput19", 0);
+
+  //-------------------------------------------------
+
+  coreServer.debugLog("init dynamic address space");
+  const rootFolder = addressSpace.findNode("RootFolder");
+
+  node.warn("construct new address space for OPC UA");
+
+  const myDevice = namespace.addFolder(rootFolder.objects, {
+    "browseName": "RaspberryPI-Zero-WLAN"
+  });
+
+  //const myDevice2 = namespace2.addFolder(rootFolder.objects, {
+  //    "browseName": "2-RaspberryPI-Zero-WLAN"
+  //  });
+  //  const gpioFolder2 = namespace2.addFolder(myDevice2, { "browseName": "GPIO2" });
+  //  const isoInputs2 = namespace2.addFolder(gpioFolder2, {
+  //    "browseName": "Inputs"
+  //  });
+
+  //-------------------------------------------------
+
+
+  const gpioFolder = namespace.addFolder(myDevice, { "browseName": "GPIO" });
+  const isoInputs = namespace.addFolder(gpioFolder, {
+    "browseName": "6910"
+  });
+  const isoOutputs = namespace.addFolder(gpioFolder, {
+    "browseName": "6948"
+  });
+  const isoInputs1 = namespace.addFolder(gpioFolder, {
+    "browseName": "6956"
+  });
+
+  //-------------------------------------------------
+  //6956
+
+  const gpioDI11 = namespace.addVariable({
+    "organizedBy": isoInputs1,
+    "browseName": "6956-CNT",
+    "nodeId": "ns=1;s=6956-Input11",
+    "dataType": "Double",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.Double,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput11")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput11",
+          parseFloat(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI21 = namespace.addVariable({
+    "organizedBy": isoInputs1,
+    "browseName": "6956-mes-invio",
+    "nodeId": "ns=1;s=6956-Input21",
+    "dataType": "Boolean",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.Boolean,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput12")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput12",
+          Boolean(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI31 = namespace.addVariable({
+    "organizedBy": isoInputs1,
+    "browseName": "6956-Ordine-Macchina",
+    "nodeId": "ns=1;s=6956-Input31",
+    "dataType": "String",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.String,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput13")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput13",
+          String(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI41 = namespace.addVariable({
+    "organizedBy": isoInputs1,
+    "browseName": "6956-Articolo-Macchina",
+    "nodeId": "ns=1;s=6956-Input41",
+    "dataType": "String",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.String,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput14")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput14",
+          String(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI51 = namespace.addVariable({
+    "organizedBy": isoInputs1,
+    "browseName": "6956-cnt-Macchina",
+    "nodeId": "ns=1;s=6956-Input51",
+    "dataType": "UInt32",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.UInt32,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput15")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput15",
+          parseFloat(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI61 = namespace.addVariable({
+    "organizedBy": isoInputs1,
+    "browseName": "6956-mes-Ordine",
+    "nodeId": "ns=1;s=6956-Input61",
+    "dataType": "String",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.String,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput16")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput16",
+          String(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI71 = namespace.addVariable({
+    "organizedBy": isoInputs1,
+    "browseName": "6956-mes-Articolo",
+    "nodeId": "ns=1;s=6956-Input71",
+    "dataType": "String",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.String,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput17")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput17",
+          String(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI81 = namespace.addVariable({
+    "organizedBy": isoInputs1,
+    "browseName": "6956-mes-Quantita",
+    "nodeId": "ns=1;s=6956-Input81",
+    "dataType": "UInt32",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.UInt32,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput18")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput18",
+          parseFloat(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI91 = namespace.addVariable({
+    "organizedBy": isoInputs1,
+    "browseName": "6956-cnt-QuantitaParziale",
+    "nodeId": "ns=1;s=6956-Input91",
+    "dataType": "UInt32",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.UInt32,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput19")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput19",
+          parseFloat(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  //-------------------------------------------------
+  //6910
+
+  const gpioDI1 = namespace.addVariable({
+    "organizedBy": isoInputs,
+    "browseName": "6910-I1",
+    "nodeId": "ns=1;s=6910-Input1",
+    "dataType": "Double",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.Double,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput1")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput1",
+          parseFloat(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI2 = namespace.addVariable({
+    "organizedBy": isoInputs,
+    "browseName": "6910-mes-invio",
+    "nodeId": "ns=1;s=6910-Input2",
+    "dataType": "Boolean",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.Boolean,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput2")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput2",
+          Boolean(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI3 = namespace.addVariable({
+    "organizedBy": isoInputs,
+    "browseName": "6910-Ordine-Macchina",
+    "nodeId": "ns=1;s=6910-Input3",
+    "dataType": "String",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.String,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput3")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput3",
+          String(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI4 = namespace.addVariable({
+    "organizedBy": isoInputs,
+    "browseName": "6910-Articolo-Macchina",
+    "nodeId": "ns=1;s=6910-Input4",
+    "dataType": "String",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.String,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput4")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput4",
+          String(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI5 = namespace.addVariable({
+    "organizedBy": isoInputs,
+    "browseName": "6910-cnt-Macchina",
+    "nodeId": "ns=1;s=6910-Input5",
+    "dataType": "UInt32",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.UInt32,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput5")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput5",
+          parseFloat(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI6 = namespace.addVariable({
+    "organizedBy": isoInputs,
+    "browseName": "6910-mes-Ordine",
+    "nodeId": "ns=1;s=6910-Input6",
+    "dataType": "String",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.String,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput6")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput6",
+          String(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI7 = namespace.addVariable({
+    "organizedBy": isoInputs,
+    "browseName": "6910-mes-Articolo",
+    "nodeId": "ns=1;s=6910-Input7",
+    "dataType": "String",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.String,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput7")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput7",
+          String(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI8 = namespace.addVariable({
+    "organizedBy": isoInputs,
+    "browseName": "6910-mes-Quantita",
+    "nodeId": "ns=1;s=6910-Input8",
+    "dataType": "UInt32",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.UInt32,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput8")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput8",
+          parseFloat(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDI9 = namespace.addVariable({
+    "organizedBy": isoInputs,
+    "browseName": "6910-cnt-QuantitaParziale",
+    "nodeId": "ns=1;s=6910-Input9",
+    "dataType": "UInt32",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.UInt32,
+          "value": flexServerInternals.sandboxFlowContext.get("isoInput9")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoInput9",
+          parseFloat(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+
+  //-------------------------------------------------
+  //6948
+
+  const gpioDO1 = namespace.addVariable({
+    "organizedBy": isoOutputs,
+    "browseName": "6948-CNT",
+    "nodeId": "ns=1;s=6948-Isolated_Output1",
+    "dataType": "Double",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.Double,
+          "value": flexServerInternals.sandboxFlowContext.get("isoOutput1")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoOutput1",
+          parseFloat(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDO2 = namespace.addVariable({
+    "organizedBy": isoOutputs,
+    "browseName": "6948-Mes-invio",
+    "nodeId": "ns=1;s=6948-Isolated_Output2",
+    "dataType": "Boolean",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.Boolean,
+          "value": flexServerInternals.sandboxFlowContext.get("isoOutput2")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoOutput2",
+          Boolean(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDO3 = namespace.addVariable({
+    "organizedBy": isoOutputs,
+    "browseName": "6948-Ordine-Macchina",
+    "nodeId": "ns=1;s=6948-Isolated_Output3",
+    "dataType": "String",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.String,
+          "value": flexServerInternals.sandboxFlowContext.get("isoOutput3")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoOutput3",
+          String(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDO4 = namespace.addVariable({
+    "organizedBy": isoOutputs,
+    "browseName": "6948-Articolo-Macchina",
+    "nodeId": "ns=1;s=6948-Isolated_Output4",
+    "dataType": "String",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.String,
+          "value": flexServerInternals.sandboxFlowContext.get("isoOutput4")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoOutput4",
+          String(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDO5 = namespace.addVariable({
+    "organizedBy": isoOutputs,
+    "browseName": "6948-cnt-Macchina",
+    "nodeId": "ns=1;s=6948-Isolated_Output5",
+    "dataType": "UInt32",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.UInt32,
+          "value": flexServerInternals.sandboxFlowContext.get("isoOutput5")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoOutput5",
+          parseFloat(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDO6 = namespace.addVariable({
+    "organizedBy": isoOutputs,
+    "browseName": "6948-mes-Ordine",
+    "nodeId": "ns=1;s=6948-Isolated_Output6",
+    "dataType": "String",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.String,
+          "value": flexServerInternals.sandboxFlowContext.get("isoOutput6")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoOutput6",
+          String(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDO7 = namespace.addVariable({
+    "organizedBy": isoOutputs,
+    "browseName": "6948-mes-Articolo",
+    "nodeId": "ns=1;s=6948-Isolated_Output7",
+    "dataType": "String",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.String,
+          "value": flexServerInternals.sandboxFlowContext.get("isoOutput7")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoOutput7",
+          String(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  const gpioDO8 = namespace.addVariable({
+    "organizedBy": isoOutputs,
+    "browseName": "6948-mes-Quantita",
+    "nodeId": "ns=1;s=6948-Isolated_Output8",
+    "dataType": "UInt32",
+    "value": {
+      "get": function () {
+        return new Variant({
+          "dataType": DataType.UInt32,
+          "value": flexServerInternals.sandboxFlowContext.get("isoOutput8")
+        });
+      },
+      "set": function (variant) {
+        flexServerInternals.sandboxFlowContext.set(
+          "isoOutput8",
+          parseFloat(variant.value)
+        );
+        return opcua.StatusCodes.Good;
+      }
+    }
+  });
+
+  //------------------------------------------------------------------------------
+  // Add a view
+  //------------------------------------------------------------------------------
+  const viewDI = namespace.addView({
+    "organizedBy": rootFolder.views,
+    "browseName": "RPIW0-Digital-Ins"
+  });
+
+  const viewDO = namespace.addView({
+    "organizedBy": rootFolder.views,
+    "browseName": "RPIW0-Digital-Outs"
+  });
+
+  viewDI.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDI1.nodeId
+  });
+
+  viewDI.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDI2.nodeId
+  });
+
+  viewDI.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDI3.nodeId
+  });
+
+  viewDI.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDI4.nodeId
+  });
+
+  viewDI.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDI5.nodeId
+  });
+
+  viewDI.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDI6.nodeId
+  });
+
+  viewDI.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDI7.nodeId
+  });
+
+  viewDI.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDI8.nodeId
+  });
+
+  viewDO.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDO1.nodeId
+  });
+
+  viewDO.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDO2.nodeId
+  });
+
+  viewDO.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDO3.nodeId
+  });
+
+  viewDO.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDO4.nodeId
+  });
+
+  viewDO.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDO5.nodeId
+  });
+
+  viewDO.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDO6.nodeId
+  });
+
+  viewDO.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDO7.nodeId
+  });
+
+  viewDO.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDO8.nodeId
+  });
+
+
+  viewDO.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDI11.nodeId
+  });
+  viewDO.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDI21.nodeId
+  });
+  viewDO.addReference({
+    "referenceType": "Organizes",
+    "nodeId": gpioDI31.nodeId
+  });
+
+  coreServer.debugLog("create dynamic address space done");
+  node.warn("construction of new address space for OPC UA done");
+
+  done();
+}
